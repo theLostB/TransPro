@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>Admin Panel | TransPro</title>
+    <link rel="icon" href="assets/img/favicon.png" sizes="20x20" type="image/png">
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="assets/css/vendor.css">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/responsive.css">
+    <style>
+        body.admin-panel {
+            background: #f5f7fb;
+        }
+        .admin-sidebar {
+            background: #232b3e;
+            min-height: 100vh;
+            color: #fff;
+            padding-top: 30px;
+        }
+        .admin-sidebar .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .admin-sidebar ul {
+            list-style: none;
+            padding: 0;
+        }
+        .admin-sidebar ul li {
+            padding: 15px 30px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .admin-sidebar ul li.active, .admin-sidebar ul li:hover {
+            background: #fa4318;
+            color: #fff;
+        }
+        .admin-navbar {
+            background: #fff;
+            padding: 15px 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .admin-navbar .admin-user {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .admin-navbar .admin-user img {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+        }
+        .admin-content {
+            padding: 30px;
+        }
+        .admin-cards {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+        .admin-card {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+            padding: 30px 25px;
+            flex: 1 1 220px;
+            min-width: 220px;
+            text-align: center;
+        }
+        .admin-card h3 {
+            margin-bottom: 10px;
+            font-size: 28px;
+            color: #fa4318;
+        }
+        .admin-card p {
+            margin: 0;
+            font-size: 16px;
+            color: #232b3e;
+        }
+        .admin-table {
+            margin-top: 40px;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+            overflow-x: auto;
+        }
+        .admin-table table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .admin-table th, .admin-table td {
+            padding: 14px 18px;
+            border-bottom: 1px solid #f0f0f0;
+            text-align: left;
+        }
+        .admin-table th {
+            background: #f5f7fb;
+            color: #232b3e;
+        }
+        @media (max-width: 991px) {
+            .admin-cards {
+                flex-direction: column;
+            }
+        }
+        @media (max-width: 767px) {
+            .admin-navbar, .admin-content {
+                padding: 15px;
+            }
+            .admin-sidebar {
+                padding-top: 10px;
+            }
+        }
+    </style>
+</head>
+<body class="admin-panel">
+    <!-- Login Overlay -->
+    <div id="login-overlay" style="position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(35,43,62,0.96);z-index:9999;display:flex;align-items:center;justify-content:center;">
+        <form id="login-form" style="background:#fff;padding:36px 32px 28px 32px;border-radius:14px;box-shadow:0 4px 32px rgba(0,0,0,0.13);min-width:320px;max-width:96vw;display:flex;flex-direction:column;gap:18px;">
+            <div style="text-align:center;font-size:2rem;font-weight:700;color:#fa4318;margin-bottom:10px;">Admin Login</div>
+            <input id="login-username" type="text" class="form-control" placeholder="Username" autocomplete="username" required style="font-size:1.1rem;">
+            <input id="login-password" type="password" class="form-control" placeholder="Password" autocomplete="current-password" required style="font-size:1.1rem;">
+            <button type="submit" class="btn btn-base" style="font-size:1.1rem;font-weight:600;">Login</button>
+            <div id="login-error" style="color:#d32f2f;text-align:center;font-size:1rem;display:none;"></div>
+        </form>
+    </div>
+
+    <div class="row" style="margin:0;">
+        <!-- Sidebar -->
+        <div class="col-lg-2 admin-sidebar" style="min-width:220px;">
+            <div class="logo">
+                <img src="assets/img/logo.png" alt="TransPro Logo" style="max-width:120px;">
+            </div>
+            <ul>
+                <li class="active" id="nav-dashboard"><i class="fa fa-tachometer-alt"></i> Dashboard</li>
+                <li id="nav-blogs"><i class="fa fa-blog"></i> Blogs</li>
+                <li id="nav-messages"><i class="fa fa-envelope"></i> Messages</li>
+            </ul>
+        </div>
+        <!-- Main Content -->
+        <div class="col-lg-10" style="padding:0;">
+            <!-- Navbar -->
+            <div class="admin-navbar" style="background: linear-gradient(90deg, #fa4318 0%, #232b3e 100%); color: #fff; box-shadow: 0 4px 16px rgba(250,67,24,0.07);">
+                <div style="display:flex; align-items:center; gap:15px;">
+                    <i class="fa fa-cogs" style="font-size: 2rem;"></i>
+                    <div>
+                        <div style="font-size: 1.3rem; font-weight:600;">Admin Panel</div>
+                        <div style="font-size: 1rem; opacity:0.9;">Welcome to TransPro Admin Dashboard</div>
+                    </div>
+                </div>
+                <div class="admin-user">
+                    <span style="color:#fff;">Welcome, Admin</span>
+                    <img src="assets/img/team-1.jpg" alt="Admin User">
+                    <a href="#" class="btn btn-xs btn-base" style="margin-left:10px">Logout</a>
+                </div>
+            </div>
+            <div class="admin-content" style="background: linear-gradient(135deg, #fff 75%, #fa4318 100%); min-height:90vh; padding-top:40px;">
+                <!-- Dashboard Section -->
+                <div id="section-dashboard">
+                    <div class="admin-cards" style="margin-bottom:36px;">
+                        <div class="admin-card" style="background:linear-gradient(120deg,#fa4318 60%,#fff 100%);color:#fff;box-shadow:0 4px 24px rgba(250,67,24,0.09);position:relative;overflow:hidden;">
+                            <i class="fa fa-blog" style="font-size:2.2rem;position:absolute;top:24px;right:24px;opacity:0.15;"></i>
+                            <div style="font-size:2.2rem;font-weight:700;">2</div>
+                            <div style="font-size:1.1rem;">Total Blogs</div>
+                        </div>
+                        <div class="admin-card" style="background:linear-gradient(120deg,#232b3e 60%,#fff 100%);color:#fff;box-shadow:0 4px 24px rgba(35,43,62,0.09);position:relative;overflow:hidden;">
+                            <i class="fa fa-envelope" style="font-size:2.2rem;position:absolute;top:24px;right:24px;opacity:0.15;"></i>
+                            <div style="font-size:2.2rem;font-weight:700;">3</div>
+                            <div style="font-size:1.1rem;">Contact Messages</div>
+                        </div>
+                    </div>
+                    <div style="background:#fff; border-radius:16px; box-shadow:0 4px 24px rgba(35,43,62,0.07); padding:32px 24px 24px 24px;">
+                        <h4 style="margin:0 0 16px 0;display:flex;align-items:center;gap:10px;"><i class="fa fa-info-circle text-base"></i> Dashboard Overview</h4>
+                        <ul style="padding-left:18px;">
+                            <li>Quick stats for Blogs and Messages</li>
+                            <li>Use the sidebar to manage Blogs or view Contact Messages</li>
+                            <li>All features are styled and responsive for the best experience</li>
+                        </ul>
+                    </div>
+                </div>
+                <!-- Blog Management Section -->
+                <div id="section-blogs" style="display:none;background:#fff; border-radius:16px; box-shadow:0 4px 24px rgba(35,43,62,0.07); padding:32px 24px 24px 24px; margin-bottom:32px;">
+                    <div class="section-blog" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h4 style="margin:0;display:flex;align-items:center;gap:10px;"><i class="fa fa-blog text-base"></i> Manage Blogs</h4>
+                        <button class="btn btn-base" onclick="showBlogForm()"><i class="fa fa-plus"></i> Add Blog</button>
+                    </div>
+                    <div style="margin-bottom:16px;display:flex;gap:12px;" id="blog-controls-bar">
+                        <input class="form-control" id="blog-search" placeholder="Search blogs..." style="max-width:260px;">
+                    </div>
+                    <div id="blog-table-section">
+                        <div class="admin-table">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Title</th>
+                                        <th>Author</th>
+                                        <th>Category</th>
+                                        <th>Comments</th>
+                                        <th>Date</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="blog-list">
+                                    <tr>
+                                        <td>How to Ship Fast</td>
+                                        <td>Admin</td>
+                                        <td>Shipping</td>
+                                        <td>12</td>
+                                        <td>2025-05-10</td>
+                                        <td>
+                                            <button class="btn btn-xs btn-base" onclick="editBlog(this)"><i class="fa fa-edit"></i></button>
+                                            <button class="btn btn-xs btn-base" onclick="deleteBlog(this)"><i class="fa fa-trash"></i></button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>Logistics Trends 2025</td>
+                                        <td>Admin</td>
+                                        <td>Logistics</td>
+                                        <td>7</td>
+                                        <td>2025-05-01</td>
+                                        <td>
+                                            <button class="btn btn-xs btn-base" onclick="editBlog(this)"><i class="fa fa-edit"></i></button>
+                                            <button class="btn btn-xs btn-base" onclick="deleteBlog(this)"><i class="fa fa-trash"></i></button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <!-- Inline Blog Form (hidden, single-page style) -->
+<div id="blog-form-inline" style="display:none;background:#fff; border-radius:12px; box-shadow:0 2px 8px rgba(35,43,62,0.07); padding:24px 20px 18px 20px; margin-bottom:32px;">
+    <h5 id="blog-form-title">Add Blog</h5>
+    <form id="blog-form" onsubmit="saveBlog(event)">
+        <div style="margin-bottom:14px;">
+            <label style="font-weight:500;">Thumbnail Image</label>
+            <input type="file" id="blog-thumbnail" class="form-control" accept="image/*" onchange="previewBlogThumbnail(event)" />
+            <div id="blog-thumb-preview" style="margin-top:8px;"></div>
+        </div>
+        <div style="margin-bottom:14px;">
+            <input type="text" id="blog-title" class="form-control" placeholder="Title" required />
+        </div>
+        <div style="margin-bottom:14px;">
+            <select id="blog-category" class="form-control" required>
+                <option value="">Select Category</option>
+                <option value="Shipping">Shipping</option>
+                <option value="Logistics">Logistics</option>
+                <option value="Transport">Transport</option>
+                <option value="Tips">Tips</option>
+            </select>
+        </div>
+        <div style="margin-bottom:14px;">
+    <label style="font-weight:500;">Content Blocks</label>
+    <div id="content-blocks"></div>
+</div>
+        <div style="text-align:right;">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="hideBlogForm()">Cancel</button>
+            <button type="submit" class="btn btn-xs btn-base btn-sm">Save</button>
+        </div>
+    </form>
+</div>
+<script>
+// --- Dynamic Content Blocks ---
+function updateBlockInputType(selectEl) {
+    const val = selectEl.value;
+    const wrap = selectEl.parentNode.querySelector('.block-content-wrap');
+    let oldVal = '';
+    const prevInput = wrap.querySelector('.block-content');
+    if(prevInput) oldVal = prevInput.value || prevInput.textContent || '';
+    let html = '';
+    if(val==='paragraph') {
+        html = `<textarea class='form-control block-content' style='min-height:40px;resize:vertical;flex:1;' placeholder='Enter paragraph...'>${oldVal}</textarea>`;
+    } else {
+        html = `<input type='text' class='form-control block-content' style='flex:1;' placeholder='${val==='heading'?'Enter heading...':'Enter quote...'}' value='${oldVal.replace(/'/g, '&#39;')}' />`;
+    }
+    wrap.innerHTML = html;
+}
+
+function addContentBlock(type = 'paragraph', value = '') {
+    const blockId = 'block-' + Date.now() + '-' + Math.floor(Math.random()*1000);
+    const blockDiv = document.createElement('div');
+    blockDiv.className = 'content-block';
+    blockDiv.style.display = 'flex';
+    blockDiv.style.alignItems = 'flex-start';
+    blockDiv.style.gap = '8px';
+    blockDiv.style.marginBottom = '10px';
+    blockDiv.id = blockId;
+    blockDiv.innerHTML = `
+        <select class="form-control block-type" style="max-width:110px;" onchange="updateBlockInputType(this)">
+            <option value="heading" ${type==='heading'?'selected':''}>Heading</option>
+            <option value="paragraph" ${type==='paragraph'?'selected':''}>Paragraph</option>
+            <option value="quote" ${type==='quote'?'selected':''}>Quote</option>
+        </select>
+        <span class="block-content-wrap" style="display:block; width:100%;">
+    ${type==='paragraph'
+        ? `<textarea class='form-control block-content block-content-input' style='width:100%;min-height:40px;resize:vertical;' placeholder='Enter paragraph...'>${value}</textarea>`
+        : `<input type='text' class='form-control block-content block-content-input' style='width:100%;' placeholder='${type==='heading'?'Enter heading...':'Enter quote...'}' value='${value.replace(/'/g, '&#39;')}' />`
+    }
+</span>
+        <div style="display:flex; gap:6px; align-items:center;">
+            <button type="button" class="btn btn-xs btn-base" title="Add Block" onclick="addContentBlock()" style="font-size:1.1em;"><i class='fa fa-plus'></i></button>
+            <button type="button" class="btn btn-xs btn-base" title="Delete Block" onclick="removeContentBlock('${blockId}')" style="font-size:1.1em;"><i class='fa fa-trash'></i></button>
+        </div>
+    `;
+    document.getElementById('content-blocks').appendChild(blockDiv);
+}
+function removeContentBlock(id) {
+    const el = document.getElementById(id);
+    if(el) el.remove();
+}
+// On form submit, collect all blocks as array of {type, content}
+function saveBlog(event) {
+    event.preventDefault();
+    const blocks = [];
+    document.querySelectorAll('#content-blocks .content-block').forEach(block => {
+        const type = block.querySelector('.block-type').value;
+        const content = block.querySelector('.block-content').value.trim();
+        if(content) blocks.push({type, content});
+    });
+    // Rest of your form fields
+    const title = document.getElementById('blog-title').value.trim();
+    const category = document.getElementById('blog-category').value;
+    // Thumbnail logic as before
+    // --- Send blocks, title, category to backend as needed ---
+    console.log({title, category, blocks}); // Replace with your AJAX/submit logic
+    hideBlogForm();
+    // Optionally reset form
+    document.getElementById('blog-form').reset();
+    document.getElementById('content-blocks').innerHTML = '';
+    addContentBlock(); // Add initial block for next use
+}
+// Add initial block on page load
+window.addEventListener('DOMContentLoaded', ()=>{
+    if(document.getElementById('content-blocks')) addContentBlock();
+});
+
+function previewBlogThumbnail(event) {
+    const preview = document.getElementById('blog-thumb-preview');
+    preview.innerHTML = '';
+    const file = event.target.files[0];
+    if(file) {
+        const img = document.createElement('img');
+        img.src = URL.createObjectURL(file);
+        img.style.maxWidth = '100px';
+        img.style.maxHeight = '80px';
+        img.style.borderRadius = '6px';
+        img.style.marginTop = '4px';
+        preview.appendChild(img);
+    }
+}
+</script>
+
+                </div>
+                <!-- Contact Messages Section -->
+                <div id="section-messages" style="display:none;background:#fff; border-radius:16px; box-shadow:0 4px 24px rgba(35,43,62,0.07); padding:32px 24px 24px 24px;">
+                    <h4 style="margin:0;display:flex;align-items:center;gap:10px;"><i class="fa fa-envelope text-base"></i> Contact Messages</h4>
+                    <div style="margin-bottom:16px;display:flex;gap:12px;">
+                        <input class="form-control" id="message-search" placeholder="Search messages..." style="max-width:260px;">
+                        <select class="form-control" id="message-filter" style="max-width:180px;">
+                            <option value="">All Status</option>
+                            <option value="New">New</option>
+                            <option value="Read">Read</option>
+                        </select>
+                    </div>
+                    <div class="admin-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Subject</th>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="message-list">
+                                <tr>
+                                    <td>Ravi Kumar</td>
+                                    <td>ravi@email.com</td>
+                                    <td>Service Enquiry</td>
+                                    <td>2025-05-12</td>
+                                    <td><span class="badge bg-success">New</span></td>
+                                    <td>
+                                        
+                                        <button class="btn btn-xs btn-base" onclick="deleteMessage(this)"><i class="fa fa-trash"></i></button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Priya Sharma</td>
+                                    <td>priya@email.com</td>
+                                    <td>Quote Request</td>
+                                    <td>2025-05-11</td>
+                                    <td><span class="badge bg-secondary">Read</span></td>
+                                    <td>
+                                        
+                                        <button class="btn btn-xs btn-base" onclick="deleteMessage(this)"><i class="fa fa-trash"></i></button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>John Doe</td>
+                                    <td>john@email.com</td>
+                                    <td>Feedback</td>
+                                    <td>2025-05-10</td>
+                                    <td><span class="badge bg-secondary">Read</span></td>
+                                    <td>
+                                        <button class="btn btn-xs btn-base" onclick="deleteMessage(this)"><i class="fa fa-trash"></i></button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <!-- Footer -->
+            <footer class="footer-bottom-area" style="margin-top:30px;">
+                <div class="container">
+                    <div class="row">
+                        <div class="col-lg-6 text-lg-start text-center">
+                            <div class="copyright-area">
+                                <p>© Copyright 2025  By <a href="#">TransPro</a>, All right reserved.</p>
+                            </div>
+                        </div>
+                        <div class="col-lg-6 text-lg-end text-center">
+                            <ul>
+                                <li><a href="#">Terms & Condition</a></li>
+                                <li><a href="#">Privacy & Policy</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </div>
+    <!-- JS -->
+    <script src="assets/js/vendor.js"></script>
+    <script src="assets/js/main.js"></script>
+    <script>
+        // Sidebar navigation logic
+        function showSection(section) {
+            document.getElementById('section-dashboard').style.display = section === 'dashboard' ? '' : 'none';
+            document.getElementById('section-blogs').style.display = section === 'blogs' ? '' : 'none';
+            document.getElementById('section-messages').style.display = section === 'messages' ? '' : 'none';
+            document.getElementById('nav-dashboard').classList.toggle('active', section === 'dashboard');
+            document.getElementById('nav-blogs').classList.toggle('active', section === 'blogs');
+            document.getElementById('nav-messages').classList.toggle('active', section === 'messages');
+        }
+        document.getElementById('nav-dashboard').onclick = function() { showSection('dashboard'); };
+        document.getElementById('nav-blogs').onclick = function() { showSection('blogs'); };
+        document.getElementById('nav-messages').onclick = function() { showSection('messages'); };
+        // Set default
+        showSection('dashboard');
+
+        // Blog form logic (dummy, client-side only)
+        let editingRow = null;
+        function showBlogForm(editRow) {
+            document.getElementById('blog-form-modal').style.display = 'flex';
+            if (editRow) {
+                editingRow = editRow;
+                document.getElementById('blog-form-title').innerText = 'Edit Blog';
+                let cells = editRow.children;
+                document.getElementById('blog-title').value = cells[0].innerText;
+                document.getElementById('blog-author').value = cells[1].innerText;
+                document.getElementById('blog-status').value = cells[3].innerText;
+                document.getElementById('blog-content').value = '...';
+            } else {
+                editingRow = null;
+                document.getElementById('blog-form-title').innerText = 'Add Blog';
+                document.getElementById('blog-form').reset();
+            }
+        }
+        function hideBlogForm() {
+            document.getElementById('blog-form-modal').style.display = 'none';
+        }
+        window.showBlogForm = function() { showBlogForm(); };
+        window.editBlog = function(btn) {
+            showBlogForm(btn.closest('tr'));
+        };
+        window.saveBlog = function(e) {
+            e.preventDefault();
+            const title = document.getElementById('blog-title').value;
+            const author = document.getElementById('blog-author').value;
+            const status = document.getElementById('blog-status').value;
+            if (editingRow) {
+                editingRow.children[0].innerText = title;
+                editingRow.children[1].innerText = author;
+                editingRow.children[3].innerHTML = `<span class='badge bg-${status==='Published'?'success':'warning'}'>${status}</span>`;
+            } else {
+                let row = document.createElement('tr');
+                row.innerHTML = `<td>${title}</td><td>${author}</td><td>${new Date().toISOString().slice(0,10)}</td><td><span class='badge bg-${status==='Published'?'success':'warning'}'>${status}</span></td><td><button class='btn btn-xs btn-base' onclick='editBlog(this)'><i class='fa fa-edit'></i></button> <button class='btn btn-xs' onclick='deleteBlog(this)'><i class='fa fa-trash'></i></button></td>`;
+                document.getElementById('blog-list').appendChild(row);
+            }
+            hideBlogForm();
+        };
+        window.deleteBlog = function(btn) {
+            if (confirm('Delete this blog?')) btn.closest('tr').remove();
+        };
+
+        // Message logic (dummy, client-side only)
+        window.markRead = function(btn) {
+            let status = btn.closest('tr').children[4];
+            status.innerHTML = "<span class='badge bg-secondary'>Read</span>";
+            btn.remove();
+        };
+        window.deleteMessage = function(btn) {
+            if (confirm('Delete this message?')) btn.closest('tr').remove();
+        };
+    </script>
+<script>
+// --- Secure Admin Login Logic ---
+const loginOverlay = document.getElementById('login-overlay');
+const loginForm = document.getElementById('login-form');
+const loginError = document.getElementById('login-error');
+const LOGGED_IN_KEY = 'transpro_admin_jwt';
+
+function parseJwt(token) {
+    try {
+        const base64Url = token.split('.')[1];
+        const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+        const jsonPayload = decodeURIComponent(atob(base64).split('').map(function(c) {
+            return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+        }).join(''));
+        return JSON.parse(jsonPayload);
+    } catch (e) { return null; }
+}
+
+function isJwtValid(token) {
+    if (!token) return false;
+    const payload = parseJwt(token);
+    if (!payload || !payload.exp) return false;
+    const now = Math.floor(Date.now() / 1000);
+    return payload.exp > now;
+}
+
+function showLogin() {
+    loginOverlay.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+}
+function hideLogin() {
+    loginOverlay.style.display = 'none';
+    document.body.style.overflow = '';
+}
+function logout() {
+    localStorage.removeItem(LOGGED_IN_KEY);
+    showLogin();
+    location.reload();
+}
+window.logout = logout;
+
+function requireAuth() {
+    const token = localStorage.getItem(LOGGED_IN_KEY);
+    if (!isJwtValid(token)) {
+        showLogin();
+        return false;
+    }
+    hideLogin();
+    return token;
+}
+
+loginForm.onsubmit = async function(e) {
+    e.preventDefault();
+    loginError.style.display = 'none';
+    const username = document.getElementById('login-username').value.trim();
+    const password = document.getElementById('login-password').value;
+    try {
+        const res = await fetch('/api/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, password })
+        });
+        const data = await res.json();
+        if (res.ok && data.token) {
+            localStorage.setItem(LOGGED_IN_KEY, data.token);
+            hideLogin();
+            location.reload();
+        } else {
+            loginError.innerText = data.error || 'Login failed';
+            loginError.style.display = 'block';
+        }
+    } catch (err) {
+        loginError.innerText = 'Network error';
+        loginError.style.display = 'block';
+    }
+};
+
+// Protect admin panel on load
+window.addEventListener('DOMContentLoaded', () => {
+    if (!requireAuth()) return;
+    // Attach logout to navbar logout button
+    const navbarLogout = document.querySelector('.admin-navbar .btn-base[href="#"]');
+    if (navbarLogout) {
+        navbarLogout.onclick = function(e) { e.preventDefault(); logout(); };
+    }
+});
+
+// Utility: Use JWT in all fetch API calls
+function authFetch(url, options = {}) {
+    const token = localStorage.getItem(LOGGED_IN_KEY);
+    if (!token) throw new Error('Not authenticated');
+    options.headers = options.headers || {};
+    options.headers['Authorization'] = 'Bearer ' + token;
+    return fetch(url, options).then(async res => {
+        if (res.status === 401) { logout(); throw new Error('Session expired'); }
+        return res;
+    });
+}
+</script>
+</body>
+<script>
+function showBlogForm() {
+    document.getElementById('blog-form-inline').style.display = 'block';
+    document.getElementById('blog-controls-bar').style.display = 'none';
+    document.getElementById('blog-table-section').style.display = 'none';
+}
+function hideBlogForm() {
+    document.getElementById('blog-form-inline').style.display = 'none';
+    document.getElementById('blog-controls-bar').style.display = 'flex';
+    document.getElementById('blog-table-section').style.display = 'block';
+}
+</script>
+</html>
